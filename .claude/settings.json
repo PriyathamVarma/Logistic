@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx --yes create-next-app@latest . --typescript --tailwind --app --turbopack --no-src-dir --import-alias \"@/*\" --eslint --use-npm)",
+      "Bash(npx --yes create-next-app@latest logistiq --typescript --tailwind --app --turbopack --no-src-dir --import-alias \"@/*\" --eslint --use-npm)",
+      "Bash(find /Users/priyatham-varma/Desktop/Logistiq -maxdepth 1 -name .*)",
+      "Bash(npm install *)",
+      "Skill(dataviz)",
+      "Skill(dataviz:*)",
+      "Bash(node scripts/validate_palette.js \"#15803d,#b45309,#b91c1c\" --mode light)",
+      "Bash(npx tsc *)",
+      "Bash(npm run *)",
+      "Bash(git mv *)",
+      "Bash(echo \"started with PID $!\")",
+      "Read(//tmp/**)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code} -> %{redirect_url}\\\\n\" http://localhost:3000/)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3000/login)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code} -> %{redirect_url}\\\\n\" http://localhost:3000/vehicles)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code} -> %{redirect_url}\\\\n\" http://localhost:3000/admin/users)",
+      "Bash(curl -s http://localhost:3000/login)",
+      "Bash(curl -s -X POST http://localhost:3000/api/v1/auth/login -H \"Content-Type: application/json\" -d '{\"email\":\"a@b.com\",\"password\":\"x\"}')",
+      "Read(//private/tmp/**)",
+      "Bash(kill %1)",
+      "Bash(jobs)",
+      "Bash(echo \"started PID $!\")",
+      "Bash(ps -p 82566 -o pid,ppid,command)",
+      "Bash(rm -f /tmp/logistiq-cookies.txt /tmp/logistiq-staff-cookies.txt /tmp/logistiq-dev2.log /tmp/logistiq-dev.log)"
+    ]
+  }
+}
