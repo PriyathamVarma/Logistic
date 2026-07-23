@@ -14,12 +14,11 @@ interface DashboardStats {
     active: number;
     maintenance: number;
     inactive: number;
-    totalCapacityTons: number;
   };
   staffCount: number;
-  tonnage: { totalThisMonth: number };
-  diesel: { totalLitresThisMonth: number };
-  payments: { pendingAmount: number };
+  tonnage: { totalThisMonth: number; amountThisMonth: number };
+  diesel: { totalLitresThisMonth: number; totalCostThisMonth: number };
+  payments: { paidAmount: number; pendingAmount: number };
 }
 
 export default function DashboardPage() {
@@ -61,14 +60,14 @@ export default function DashboardPage() {
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard label="Total Vehicles" value={stats?.vehicles.total ?? 0} icon={Truck} />
-            <StatCard
-              label="Total Capacity"
-              value={`${stats?.vehicles.totalCapacityTons ?? 0} t`}
-              icon={Weight}
-            />
             <StatCard label="Staff Accounts" value={stats?.staffCount ?? 0} icon={Users} />
             <StatCard
-              label="Pending Payments"
+              label="Payments Paid"
+              value={(stats?.payments.paidAmount ?? 0).toFixed(2)}
+              icon={Wallet}
+            />
+            <StatCard
+              label="Payments Pending"
               value={(stats?.payments.pendingAmount ?? 0).toFixed(2)}
               icon={Wallet}
             />
@@ -99,10 +98,26 @@ export default function DashboardPage() {
                 </li>
                 <li className="flex items-center justify-between">
                   <span className="flex items-center gap-2 text-foreground-muted">
+                    <Weight className="h-4 w-4" /> Tonnage Amount
+                  </span>
+                  <span className="font-medium text-foreground-heading">
+                    {(stats?.tonnage.amountThisMonth ?? 0).toFixed(2)}
+                  </span>
+                </li>
+                <li className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-foreground-muted">
                     <Fuel className="h-4 w-4" /> Diesel
                   </span>
                   <span className="font-medium text-foreground-heading">
                     {(stats?.diesel.totalLitresThisMonth ?? 0).toFixed(1)} L
+                  </span>
+                </li>
+                <li className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-foreground-muted">
+                    <Fuel className="h-4 w-4" /> Diesel Cost
+                  </span>
+                  <span className="font-medium text-foreground-heading">
+                    {(stats?.diesel.totalCostThisMonth ?? 0).toFixed(2)}
                   </span>
                 </li>
               </ul>

@@ -22,7 +22,19 @@ const emptyForm: Partial<IRecord> = {
   category: "",
   date: undefined,
   description: "",
+  amount: undefined,
 };
+
+const CATEGORY_SUGGESTIONS = [
+  "Fuel",
+  "Food",
+  "Toll",
+  "Repairs",
+  "Insurance",
+  "Compliance",
+  "HR",
+  "Other",
+];
 
 export default function RecordForm({ initialValues, recordId }: RecordFormProps) {
   const router = useRouter();
@@ -90,11 +102,17 @@ export default function RecordForm({ initialValues, recordId }: RecordFormProps)
         <div>
           <label className="mb-1.5 block text-sm font-medium text-foreground-body">Category</label>
           <input
+            list="record-categories"
             value={form.category || ""}
             onChange={(e) => update("category", e.target.value as any)}
             className={inputCls}
-            placeholder="e.g. Insurance, Compliance, HR"
+            placeholder="e.g. Fuel, Food, Insurance..."
           />
+          <datalist id="record-categories">
+            {CATEGORY_SUGGESTIONS.map((c) => (
+              <option key={c} value={c} />
+            ))}
+          </datalist>
         </div>
 
         <div>
@@ -104,6 +122,21 @@ export default function RecordForm({ initialValues, recordId }: RecordFormProps)
             value={toDateInputValue(form.date)}
             onChange={(e) => update("date", e.target.value as any)}
             className={inputCls}
+          />
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-foreground-body">
+            Amount <span className="text-foreground-muted">(optional)</span>
+          </label>
+          <input
+            type="number"
+            min={0}
+            step="0.01"
+            value={form.amount ?? ""}
+            onChange={(e) => update("amount", Number(e.target.value) as any)}
+            className={inputCls}
+            placeholder="e.g. 500 (for expense records)"
           />
         </div>
 

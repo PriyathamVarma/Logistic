@@ -5,17 +5,19 @@ import Link from "next/link";
 import toast from "react-hot-toast";
 import { Plus, Wallet, Pencil, Trash2 } from "lucide-react";
 import StatCard from "@/shared/components/molecules/StatCard";
-import StatusBadge from "@/shared/components/molecules/StatusBadge";
 import { cardCls, inputCls, primaryBtnCls } from "@/shared/lib/styles";
 import { useUser } from "@/shared/context/UserContext";
+import { useVehicleOptions } from "@/shared/hooks/useVehicleOptions";
 import type { IPayment } from "@/shared/interfaces/mongodb/payments/payment";
 
 export default function PaymentsPage() {
   const { user } = useUser();
+  const { vehicles, labelFor } = useVehicleOptions();
   const [mounted, setMounted] = useState(false);
   const [items, setItems] = useState<IPayment[]>([]);
   const [loading, setLoading] = useState(true);
-  const [status, setStatus] = useState("");
+  const [vehicleId, setVehicleId] = useState("");
+  const [paid, setPaid] = useState("");
 
   useEffect(() => setMounted(true), []);
   const isAdmin = mounted && user?.role === "Admin";
@@ -24,7 +26,8 @@ export default function PaymentsPage() {
     setLoading(true);
     try {
       const params = new URLSearchParams();
-      if (status) params.set("status", status);
+      if (vehicleId) params.set("vehicleId", vehicleId);
+      if (paid) params.set("paid", paid);
       const res = await fetch(`/api/v1/payments?${params.toString()}`, { credentials: "include" });
       const payload = await res.json();
       if (!res.ok || !payload.success) throw new Error(payload.message);
@@ -34,7 +37,7 @@ export default function PaymentsPage() {
     } finally {
       setLoading(false);
     }
-  }, [status]);
+  }, [vehicleId, paid]);
 
   useEffect(() => {
     fetchPayments();
@@ -56,15 +59,10 @@ export default function PaymentsPage() {
     }
   };
 
-  const pendingAmount = items
-    .filter((p) => p.status === "pending")
-    .reduce((sum, p) => sum + (p.amount || 0), 0);
   const paidAmount = items
-    .filter((p) => p.status === "paid")
-    .reduce((sum, p) => sum + (p.amount || 0), 0);
-  const overdueAmount = items
-    .filter((p) => p.status === "overdue")
-    .reduce((sum, p) => sum + (p.amount || 0), 0);
+    .filter((p) => p.paid)
+    .reduce((sum, p) => sum + (p.payableAmount || 0), 0);
+  const pendingAmount = items.reduce((sum, p) => sum + (p.pendingAmount || 0), 0);
 
   return (
     <div className="space-y-6">
@@ -72,7 +70,7 @@ export default function PaymentsPage() {
         <div>
           <h1 className="text-2xl font-semibold text-foreground-heading">Payments</h1>
           <p className="text-sm text-foreground-muted">
-            Track incoming and outgoing payments.{" "}
+            Track payments recorded against each vehicle.{" "}
             {mounted && !isAdmin && "You have read-only access to this module."}
           </p>
         </div>
@@ -83,23 +81,33 @@ export default function PaymentsPage() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard label="Pending" value={pendingAmount.toFixed(2)} icon={Wallet} />
-        <StatCard label="Paid" value={paidAmount.toFixed(2)} />
-        <StatCard label="Overdue" value={overdueAmount.toFixed(2)} />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <StatCard label="Paid" value={paidAmount.toFixed(2)} icon={Wallet} />
+        <StatCard label="Pending" value={pendingAmount.toFixed(2)} />
       </div>
 
       <div className={cardCls}>
         <div className="mb-4 flex flex-wrap gap-3">
           <select
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
+            value={vehicleId}
+            onChange={(e) => setVehicleId(e.target.value)}
+            className={`${inputCls} sm:w-56`}
+          >
+            <option value="">All vehicles</option>
+            {vehicles.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.registrationNumber}
+              </option>
+            ))}
+          </select>
+          <select
+            value={paid}
+            onChange={(e) => setPaid(e.target.value)}
             className={`${inputCls} sm:w-48`}
           >
-            <option value="">All statuses</option>
-            <option value="pending">Pending</option>
-            <option value="paid">Paid</option>
-            <option value="overdue">Overdue</option>
+            <option value="">All payments</option>
+            <option value="true">Paid</option>
+            <option value="false">Pending</option>
           </select>
         </div>
 
@@ -117,9 +125,13 @@ export default function PaymentsPage() {
               <thead>
                 <tr className="border-b border-border text-foreground-muted">
                   <th className="pb-2 font-medium">Date</th>
-                  <th className="pb-2 font-medium">Party</th>
-                  <th className="pb-2 font-medium">Direction</th>
-                  <th className="pb-2 font-medium">Amount</th>
+                  <th className="pb-2 font-medium">Vehicle</th>
+                  <th className="pb-2 font-medium">Total</th>
+                  <th className="pb-2 font-medium">Diesel</th>
+                  <th className="pb-2 font-medium">Payable</th>
+                  <th className="pb-2 font-medium">Pending</th>
+                  <th className="pb-2 font-medium">Reference</th>
+                  <th className="pb-2 font-medium">Description</th>
                   <th className="pb-2 font-medium">Status</th>
                   {isAdmin && <th className="pb-2 text-right font-medium">Actions</th>}
                 </tr>
@@ -130,11 +142,31 @@ export default function PaymentsPage() {
                     <td className="py-3 text-foreground-body">
                       {new Date(p.date).toLocaleDateString()}
                     </td>
-                    <td className="py-3 font-medium text-foreground-heading">{p.party}</td>
-                    <td className="py-3 capitalize text-foreground-body">{p.direction}</td>
-                    <td className="py-3 text-foreground-body">{p.amount}</td>
+                    <td className="py-3 font-medium text-foreground-heading">
+                      {labelFor(p.vehicleId)}
+                    </td>
+                    <td className="py-3 text-foreground-body">{p.totalAmount}</td>
+                    <td className="py-3 text-foreground-body">{p.dieselAmount ?? 0}</td>
+                    <td className="py-3 text-foreground-body">
+                      {(p.payableAmount ?? 0).toFixed(2)}
+                    </td>
+                    <td className="py-3 text-foreground-body">
+                      {(p.pendingAmount ?? 0).toFixed(2)}
+                    </td>
+                    <td className="py-3 text-foreground-body">{p.referenceNumber || "—"}</td>
+                    <td className="py-3 max-w-[200px] truncate text-foreground-body">
+                      {p.description}
+                    </td>
                     <td className="py-3">
-                      <StatusBadge status={p.status || "pending"} />
+                      <span
+                        className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${
+                          p.paid
+                            ? "bg-status-success-surface text-status-success"
+                            : "bg-status-warning-surface text-status-warning"
+                        }`}
+                      >
+                        {p.paid ? "Paid" : "Pending"}
+                      </span>
                     </td>
                     {isAdmin && (
                       <td className="py-3">

@@ -49,13 +49,7 @@ export default function TonnagePage() {
   };
 
   const totalTons = items.reduce((sum, t) => sum + (t.tons || 0), 0);
-  const now = new Date();
-  const thisMonthTons = items
-    .filter((t) => {
-      const d = new Date(t.date);
-      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-    })
-    .reduce((sum, t) => sum + (t.tons || 0), 0);
+  const totalAmount = items.reduce((sum, t) => sum + (t.amount || 0), 0);
 
   return (
     <div className="space-y-6">
@@ -72,7 +66,7 @@ export default function TonnagePage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Total Entries" value={items.length} icon={Weight} />
         <StatCard label="Total Tons" value={`${totalTons.toFixed(1)} t`} />
-        <StatCard label="This Month" value={`${thisMonthTons.toFixed(1)} t`} />
+        <StatCard label="Total Amount" value={totalAmount.toFixed(2)} />
       </div>
 
       <div className={cardCls}>
@@ -109,6 +103,8 @@ export default function TonnagePage() {
                   <th className="pb-2 font-medium">Date</th>
                   <th className="pb-2 font-medium">Vehicle</th>
                   <th className="pb-2 font-medium">Tons</th>
+                  <th className="pb-2 font-medium">Rate</th>
+                  <th className="pb-2 font-medium">Amount</th>
                   <th className="pb-2 font-medium">Origin</th>
                   <th className="pb-2 font-medium">Destination</th>
                   <th className="pb-2 text-right font-medium">Actions</th>
@@ -124,6 +120,8 @@ export default function TonnagePage() {
                       {labelFor(t.vehicleId)}
                     </td>
                     <td className="py-3 text-foreground-body">{t.tons} t</td>
+                    <td className="py-3 text-foreground-body">{t.rate}</td>
+                    <td className="py-3 text-foreground-body">{(t.amount ?? 0).toFixed(2)}</td>
                     <td className="py-3 text-foreground-body">{t.origin || "—"}</td>
                     <td className="py-3 text-foreground-body">{t.destination || "—"}</td>
                     <td className="py-3">

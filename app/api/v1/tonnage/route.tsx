@@ -46,13 +46,15 @@ export async function POST(req: NextRequest) {
   try {
     await mongoDB();
     const body = await req.json();
-    const { vehicleId, date, tons } = body;
+    const { vehicleId, date, tons, rate } = body;
 
-    if (!vehicleId || !date || tons === undefined) {
-      return NextResponse.json(failure("vehicleId, date and tons are required"), { status: 400 });
+    if (!vehicleId || !date || tons === undefined || rate === undefined) {
+      return NextResponse.json(failure("vehicleId, date, tons and rate are required"), {
+        status: 400,
+      });
     }
 
-    const record = await TonnageModel.create(body);
+    const record = await TonnageModel.create({ ...body, amount: Number(tons) * Number(rate) });
     return NextResponse.json(success(record, "Tonnage record created"), { status: 201 });
   } catch (err: any) {
     console.error("tonnage POST:", err);

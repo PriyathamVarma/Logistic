@@ -119,7 +119,9 @@ export default function DieselPage() {
                     <td className="py-3 font-medium text-foreground-heading">
                       {labelFor(d.vehicleId)}
                     </td>
-                    <td className="py-3 text-foreground-body">{d.litres} L</td>
+                    <td className="py-3 text-foreground-body">
+                      {d.litres !== undefined ? `${d.litres} L` : "—"}
+                    </td>
                     <td className="py-3 text-foreground-body">{d.cost ?? "—"}</td>
                     <td className="py-3 text-foreground-body">{d.odometerReading ?? "—"}</td>
                     <td className="py-3">

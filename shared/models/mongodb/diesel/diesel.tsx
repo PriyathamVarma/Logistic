@@ -4,7 +4,7 @@ const dieselSchema = new Schema(
   {
     vehicleId: { type: String, required: true, index: true },
     date: { type: Date, required: true, index: true },
-    litres: { type: Number, required: true },
+    litres: { type: Number },
     cost: { type: Number },
     odometerReading: { type: Number },
     notes: { type: String },

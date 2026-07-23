@@ -6,6 +6,7 @@ const recordSchema = new Schema(
     category: { type: String, trim: true, index: true },
     date: { type: Date },
     description: { type: String },
+    amount: { type: Number },
   },
   { timestamps: true },
 );

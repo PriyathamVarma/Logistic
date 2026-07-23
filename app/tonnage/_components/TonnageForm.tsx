@@ -22,6 +22,7 @@ const emptyForm: Partial<ITonnage> = {
   vehicleId: "",
   date: undefined,
   tons: undefined,
+  rate: undefined,
   origin: "",
   destination: "",
   notes: "",
@@ -36,6 +37,8 @@ export default function TonnageForm({ initialValues, recordId }: TonnageFormProp
 
   const update = <K extends keyof ITonnage>(key: K, value: ITonnage[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
+
+  const computedAmount = (form.tons || 0) * (form.rate || 0);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -122,6 +125,32 @@ export default function TonnageForm({ initialValues, recordId }: TonnageFormProp
             onChange={(e) => update("tons", Number(e.target.value) as any)}
             className={inputCls}
             placeholder="e.g. 8.5"
+          />
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-foreground-body">
+            Rate (per ton)
+          </label>
+          <input
+            required
+            type="number"
+            min={0}
+            step="0.01"
+            value={form.rate ?? ""}
+            onChange={(e) => update("rate", Number(e.target.value) as any)}
+            className={inputCls}
+            placeholder="e.g. 1200"
+          />
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-foreground-body">Amount</label>
+          <input
+            readOnly
+            disabled
+            value={computedAmount.toFixed(2)}
+            className={`${inputCls} cursor-not-allowed opacity-70`}
           />
         </div>
 

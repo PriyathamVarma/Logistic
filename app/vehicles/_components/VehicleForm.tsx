@@ -15,12 +15,10 @@ interface VehicleFormProps {
 const emptyForm: Partial<IVehicle> = {
   registrationNumber: "",
   type: "Truck",
-  capacityTons: undefined,
   model: "",
   status: "active",
-  ownership: "owned",
-  driverName: "",
-  driverPhone: "",
+  ownerName: "",
+  ownerPhone: "",
   notes: "",
 };
 
@@ -100,24 +98,12 @@ export default function VehicleForm({ initialValues, vehicleId }: VehicleFormPro
             <option value="Trailer">Trailer</option>
             <option value="Van">Van</option>
             <option value="Tanker">Tanker</option>
+            <option value="12 Tyre">12 Tyre</option>
+            <option value="14 Tyre">14 Tyre</option>
+            <option value="16 Tyre">16 Tyre</option>
+            <option value="18 Tyre">18 Tyre</option>
             <option value="Other">Other</option>
           </select>
-        </div>
-
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-foreground-body">
-            Capacity (tons)
-          </label>
-          <input
-            required
-            type="number"
-            min={0}
-            step="0.1"
-            value={form.capacityTons ?? ""}
-            onChange={(e) => update("capacityTons", Number(e.target.value) as any)}
-            className={inputCls}
-            placeholder="e.g. 12"
-          />
         </div>
 
         <div>
@@ -144,24 +130,12 @@ export default function VehicleForm({ initialValues, vehicleId }: VehicleFormPro
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-foreground-body">Ownership</label>
-          <select
-            value={form.ownership}
-            onChange={(e) => update("ownership", e.target.value as any)}
-            className={inputCls}
-          >
-            <option value="owned">Owned</option>
-            <option value="leased">Leased</option>
-          </select>
-        </div>
-
-        <div>
           <label className="mb-1.5 block text-sm font-medium text-foreground-body">
-            Driver Name
+            Owner Name
           </label>
           <input
-            value={form.driverName || ""}
-            onChange={(e) => update("driverName", e.target.value as any)}
+            value={form.ownerName || ""}
+            onChange={(e) => update("ownerName", e.target.value as any)}
             className={inputCls}
             placeholder="e.g. Ramesh Kumar"
           />
@@ -169,11 +143,11 @@ export default function VehicleForm({ initialValues, vehicleId }: VehicleFormPro
 
         <div>
           <label className="mb-1.5 block text-sm font-medium text-foreground-body">
-            Driver Phone
+            Owner Phone
           </label>
           <input
-            value={form.driverPhone || ""}
-            onChange={(e) => update("driverPhone", e.target.value as any)}
+            value={form.ownerPhone || ""}
+            onChange={(e) => update("ownerPhone", e.target.value as any)}
             className={inputCls}
             placeholder="e.g. 9876543210"
           />

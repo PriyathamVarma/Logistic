@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
     if (search) {
       filter.$or = [
         { registrationNumber: { $regex: search, $options: "i" } },
-        { driverName: { $regex: search, $options: "i" } },
+        { ownerName: { $regex: search, $options: "i" } },
       ];
     }
 
@@ -51,13 +51,12 @@ export async function POST(req: NextRequest) {
   try {
     await mongoDB();
     const body = await req.json();
-    const { registrationNumber, type, capacityTons } = body;
+    const { registrationNumber, type } = body;
 
-    if (!registrationNumber || !type || !capacityTons) {
-      return NextResponse.json(
-        failure("registrationNumber, type and capacityTons are required"),
-        { status: 400 },
-      );
+    if (!registrationNumber || !type) {
+      return NextResponse.json(failure("registrationNumber and type are required"), {
+        status: 400,
+      });
     }
 
     const vehicle = await VehicleModel.create(body);

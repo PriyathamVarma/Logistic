@@ -4,9 +4,9 @@ export interface IDiesel {
   // Required fields
   vehicleId: string;
   date: Date;
-  litres: number;
 
   // Optional fields
+  litres?: number;
   cost?: number;
   odometerReading?: number;
   notes?: string;

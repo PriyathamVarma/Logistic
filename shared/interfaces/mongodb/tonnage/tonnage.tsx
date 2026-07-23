@@ -5,6 +5,10 @@ export interface ITonnage {
   vehicleId: string;
   date: Date;
   tons: number;
+  rate: number;
+
+  // Computed
+  amount?: number;
 
   // Optional fields
   origin?: string;

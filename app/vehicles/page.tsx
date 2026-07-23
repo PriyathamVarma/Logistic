@@ -54,7 +54,7 @@ export default function VehiclesPage() {
   };
 
   const activeCount = items.filter((v) => v.status === "active").length;
-  const totalCapacity = items.reduce((sum, v) => sum + (v.capacityTons || 0), 0);
+  const maintenanceCount = items.filter((v) => v.status === "maintenance").length;
 
   return (
     <div className="space-y-6">
@@ -73,7 +73,7 @@ export default function VehiclesPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Total Vehicles" value={items.length} icon={TruckIcon} />
         <StatCard label="Active" value={activeCount} />
-        <StatCard label="Total Capacity" value={`${totalCapacity} t`} />
+        <StatCard label="In Maintenance" value={maintenanceCount} />
       </div>
 
       <div className={cardCls}>
@@ -83,7 +83,7 @@ export default function VehiclesPage() {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by reg. number or driver..."
+              placeholder="Search by reg. number or owner..."
               className={`${inputCls} pl-9`}
             />
           </div>
@@ -114,8 +114,7 @@ export default function VehiclesPage() {
                 <tr className="border-b border-border text-foreground-muted">
                   <th className="pb-2 font-medium">Registration</th>
                   <th className="pb-2 font-medium">Type</th>
-                  <th className="pb-2 font-medium">Capacity</th>
-                  <th className="pb-2 font-medium">Driver</th>
+                  <th className="pb-2 font-medium">Owner</th>
                   <th className="pb-2 font-medium">Status</th>
                   <th className="pb-2 text-right font-medium">Actions</th>
                 </tr>
@@ -127,8 +126,7 @@ export default function VehiclesPage() {
                       {v.registrationNumber}
                     </td>
                     <td className="py-3 text-foreground-body">{v.type}</td>
-                    <td className="py-3 text-foreground-body">{v.capacityTons} t</td>
-                    <td className="py-3 text-foreground-body">{v.driverName || "—"}</td>
+                    <td className="py-3 text-foreground-body">{v.ownerName || "—"}</td>
                     <td className="py-3">
                       <StatusBadge status={v.status || "active"} />
                     </td>

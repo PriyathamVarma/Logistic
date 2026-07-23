@@ -47,6 +47,7 @@ export default function RecordsPage() {
   };
 
   const categories = Array.from(new Set(items.map((r) => r.category).filter(Boolean))) as string[];
+  const totalAmount = items.reduce((sum, r) => sum + (r.amount || 0), 0);
 
   return (
     <div className="space-y-6">
@@ -62,9 +63,10 @@ export default function RecordsPage() {
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Total Records" value={items.length} icon={FileText} />
         <StatCard label="Categories" value={categories.length} />
+        <StatCard label="Total Amount" value={totalAmount.toFixed(2)} />
       </div>
 
       <div className={cardCls}>
@@ -99,6 +101,7 @@ export default function RecordsPage() {
                   <th className="pb-2 font-medium">Title</th>
                   <th className="pb-2 font-medium">Category</th>
                   <th className="pb-2 font-medium">Date</th>
+                  <th className="pb-2 font-medium">Amount</th>
                   <th className="pb-2 text-right font-medium">Actions</th>
                 </tr>
               </thead>
@@ -109,6 +112,9 @@ export default function RecordsPage() {
                     <td className="py-3 text-foreground-body">{r.category || "—"}</td>
                     <td className="py-3 text-foreground-body">
                       {r.date ? new Date(r.date).toLocaleDateString() : "—"}
+                    </td>
+                    <td className="py-3 text-foreground-body">
+                      {r.amount !== undefined ? r.amount.toFixed(2) : "—"}
                     </td>
                     <td className="py-3">
                       <div className="flex items-center justify-end gap-2">

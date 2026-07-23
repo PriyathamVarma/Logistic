@@ -1,19 +1,21 @@
-export type PaymentDirection = "incoming" | "outgoing";
-export type PaymentStatus = "pending" | "paid" | "overdue";
-
 export interface IPayment {
   _id?: string;
 
   // Required fields
-  direction: PaymentDirection;
-  party: string;
-  amount: number;
+  vehicleId: string;
+  totalAmount: number;
   date: Date;
+  description: string;
 
-  // Optional fields
-  status?: PaymentStatus;
+  // Optional input fields
+  dieselAmount?: number;
+  referenceNumber?: string;
   method?: string;
-  notes?: string;
+  paid?: boolean;
+
+  // Computed
+  payableAmount?: number;
+  pendingAmount?: number;
 
   // Timestamps (Mongoose adds these)
   createdAt?: Date;

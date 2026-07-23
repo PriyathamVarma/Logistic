@@ -2,13 +2,16 @@ import mongoose, { Schema } from "mongoose";
 
 const paymentSchema = new Schema(
   {
-    direction: { type: String, enum: ["incoming", "outgoing"], required: true, index: true },
-    party: { type: String, required: true, trim: true },
-    amount: { type: Number, required: true },
+    vehicleId: { type: String, required: true, index: true },
+    totalAmount: { type: Number, required: true },
+    dieselAmount: { type: Number, default: 0 },
+    payableAmount: { type: Number, required: true },
+    paid: { type: Boolean, default: false, index: true },
+    pendingAmount: { type: Number, required: true },
     date: { type: Date, required: true, index: true },
-    status: { type: String, enum: ["pending", "paid", "overdue"], default: "pending", index: true },
+    referenceNumber: { type: String, trim: true },
+    description: { type: String, required: true },
     method: { type: String, trim: true },
-    notes: { type: String },
   },
   { timestamps: true },
 );

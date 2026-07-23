@@ -5,10 +5,9 @@ const vehicleSchema = new Schema(
     registrationNumber: { type: String, required: true, trim: true, uppercase: true, unique: true },
     type: {
       type: String,
-      enum: ["Truck", "Trailer", "Van", "Tanker", "Other"],
+      enum: ["Truck", "Trailer", "Van", "Tanker", "12 Tyre", "14 Tyre", "16 Tyre", "18 Tyre", "Other"],
       required: true,
     },
-    capacityTons: { type: Number, required: true },
     model: { type: String, trim: true },
     status: {
       type: String,
@@ -16,15 +15,14 @@ const vehicleSchema = new Schema(
       default: "active",
       index: true,
     },
-    ownership: { type: String, enum: ["owned", "leased"], default: "owned" },
-    driverName: { type: String, trim: true },
-    driverPhone: { type: String, trim: true },
+    ownerName: { type: String, trim: true },
+    ownerPhone: { type: String, trim: true },
     notes: { type: String },
   },
   { timestamps: true },
 );
 
-vehicleSchema.index({ registrationNumber: "text", driverName: "text" });
+vehicleSchema.index({ registrationNumber: "text", ownerName: "text" });
 
 const VehicleModel = mongoose.models.Vehicle || mongoose.model("Vehicle", vehicleSchema);
 

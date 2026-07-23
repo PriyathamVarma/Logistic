@@ -46,10 +46,10 @@ export async function POST(req: NextRequest) {
   try {
     await mongoDB();
     const body = await req.json();
-    const { vehicleId, date, litres } = body;
+    const { vehicleId, date } = body;
 
-    if (!vehicleId || !date || litres === undefined) {
-      return NextResponse.json(failure("vehicleId, date and litres are required"), {
+    if (!vehicleId || !date) {
+      return NextResponse.json(failure("vehicleId and date are required"), {
         status: 400,
       });
     }

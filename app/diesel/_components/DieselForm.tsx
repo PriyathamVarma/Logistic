@@ -112,9 +112,10 @@ export default function DieselForm({ initialValues, recordId }: DieselFormProps)
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-foreground-body">Litres</label>
+          <label className="mb-1.5 block text-sm font-medium text-foreground-body">
+            Litres <span className="text-foreground-muted">(optional)</span>
+          </label>
           <input
-            required
             type="number"
             min={0}
             step="0.01"
@@ -142,7 +143,7 @@ export default function DieselForm({ initialValues, recordId }: DieselFormProps)
 
         <div>
           <label className="mb-1.5 block text-sm font-medium text-foreground-body">
-            Odometer Reading
+            Odometer Reading <span className="text-foreground-muted">(optional)</span>
           </label>
           <input
             type="number"

@@ -39,6 +39,15 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   try {
     await mongoDB();
     const body = await req.json();
+
+    if (body.tons !== undefined || body.rate !== undefined) {
+      const existing = await TonnageModel.findById(id).lean<{ tons: number; rate: number }>();
+      if (!existing) return NextResponse.json(failure("Not found"), { status: 404 });
+      const tons = body.tons ?? existing.tons;
+      const rate = body.rate ?? existing.rate;
+      body.amount = Number(tons) * Number(rate);
+    }
+
     const updated = await TonnageModel.findByIdAndUpdate(
       id,
       { $set: body },

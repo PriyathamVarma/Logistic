@@ -39,6 +39,23 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   try {
     await mongoDB();
     const body = await req.json();
+
+    if (body.totalAmount !== undefined || body.dieselAmount !== undefined || body.paid !== undefined) {
+      const existing = await PaymentModel.findById(id).lean<{
+        totalAmount: number;
+        dieselAmount: number;
+        paid: boolean;
+      }>();
+      if (!existing) return NextResponse.json(failure("Not found"), { status: 404 });
+
+      const totalAmount = body.totalAmount ?? existing.totalAmount;
+      const dieselAmount = body.dieselAmount ?? existing.dieselAmount ?? 0;
+      const paid = body.paid ?? existing.paid ?? false;
+
+      body.payableAmount = Number(totalAmount) - Number(dieselAmount);
+      body.pendingAmount = paid ? 0 : body.payableAmount;
+    }
+
     const updated = await PaymentModel.findByIdAndUpdate(
       id,
       { $set: body },

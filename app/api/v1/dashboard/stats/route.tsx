@@ -21,28 +21,31 @@ export async function GET(req: NextRequest) {
 
     const [
       statusCounts,
-      totalCapacityAgg,
       totalVehicles,
       staffCount,
       tonnageThisMonthAgg,
       dieselThisMonthAgg,
+      paidPaymentsAgg,
       pendingPaymentsAgg,
     ] = await Promise.all([
       VehicleModel.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
-      VehicleModel.aggregate([{ $group: { _id: null, total: { $sum: "$capacityTons" } } }]),
       VehicleModel.countDocuments(),
       UserModel.countDocuments({ active: true }),
       TonnageModel.aggregate([
         { $match: { date: { $gte: monthStart } } },
-        { $group: { _id: null, total: { $sum: "$tons" } } },
+        { $group: { _id: null, tons: { $sum: "$tons" }, amount: { $sum: "$amount" } } },
       ]),
       DieselModel.aggregate([
         { $match: { date: { $gte: monthStart } } },
-        { $group: { _id: null, total: { $sum: "$litres" } } },
+        { $group: { _id: null, litres: { $sum: "$litres" }, cost: { $sum: "$cost" } } },
       ]),
       PaymentModel.aggregate([
-        { $match: { status: "pending" } },
-        { $group: { _id: null, total: { $sum: "$amount" } } },
+        { $match: { paid: true } },
+        { $group: { _id: null, total: { $sum: "$payableAmount" } } },
+      ]),
+      PaymentModel.aggregate([
+        { $match: { paid: false } },
+        { $group: { _id: null, total: { $sum: "$pendingAmount" } } },
       ]),
     ]);
 
@@ -58,12 +61,20 @@ export async function GET(req: NextRequest) {
           active: byStatus.active,
           maintenance: byStatus.maintenance,
           inactive: byStatus.inactive,
-          totalCapacityTons: totalCapacityAgg[0]?.total || 0,
         },
         staffCount,
-        tonnage: { totalThisMonth: tonnageThisMonthAgg[0]?.total || 0 },
-        diesel: { totalLitresThisMonth: dieselThisMonthAgg[0]?.total || 0 },
-        payments: { pendingAmount: pendingPaymentsAgg[0]?.total || 0 },
+        tonnage: {
+          totalThisMonth: tonnageThisMonthAgg[0]?.tons || 0,
+          amountThisMonth: tonnageThisMonthAgg[0]?.amount || 0,
+        },
+        diesel: {
+          totalLitresThisMonth: dieselThisMonthAgg[0]?.litres || 0,
+          totalCostThisMonth: dieselThisMonthAgg[0]?.cost || 0,
+        },
+        payments: {
+          paidAmount: paidPaymentsAgg[0]?.total || 0,
+          pendingAmount: pendingPaymentsAgg[0]?.total || 0,
+        },
       }),
     );
   } catch (err: any) {

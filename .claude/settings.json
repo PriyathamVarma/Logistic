@@ -24,7 +24,17 @@
       "Bash(jobs)",
       "Bash(echo \"started PID $!\")",
       "Bash(ps -p 82566 -o pid,ppid,command)",
-      "Bash(rm -f /tmp/logistiq-cookies.txt /tmp/logistiq-staff-cookies.txt /tmp/logistiq-dev2.log /tmp/logistiq-dev.log)"
+      "Bash(rm -f /tmp/logistiq-cookies.txt /tmp/logistiq-staff-cookies.txt /tmp/logistiq-dev2.log /tmp/logistiq-dev.log)",
+      "Bash(lsof -i :3000 -sTCP:LISTEN)",
+      "Bash(lsof -i :3001 -sTCP:LISTEN)",
+      "Bash(ps -p 84708 -o pid,ppid,command)",
+      "Bash(lsof -i :3001 -sTCP:LISTEN -t)",
+      "Bash(kill 84708)",
+      "Bash(nohup npm run dev)",
+      "Bash(disown)",
+      "Bash(pkill -f \"next-server \\\\\\(v16\")",
+      "Bash(lsof -i :3000 -sTCP:LISTEN -t)",
+      "Bash(rm -f /tmp/logistiq-cookies2.txt /tmp/logistiq-dev3.log)"
     ]
   }
 }

@@ -8,6 +8,7 @@ export interface IRecord {
   category?: string;
   date?: Date;
   description?: string;
+  amount?: number;
 
   // Timestamps (Mongoose adds these)
   createdAt?: Date;

@@ -1,6 +1,14 @@
-export type VehicleType = "Truck" | "Trailer" | "Van" | "Tanker" | "Other";
+export type VehicleType =
+  | "Truck"
+  | "Trailer"
+  | "Van"
+  | "Tanker"
+  | "12 Tyre"
+  | "14 Tyre"
+  | "16 Tyre"
+  | "18 Tyre"
+  | "Other";
 export type VehicleStatus = "active" | "maintenance" | "inactive";
-export type VehicleOwnership = "owned" | "leased";
 
 export interface IVehicle {
   _id?: string;
@@ -8,14 +16,12 @@ export interface IVehicle {
   // Required fields
   registrationNumber: string;
   type: VehicleType;
-  capacityTons: number;
 
   // Optional fields
   model?: string;
   status?: VehicleStatus;
-  ownership?: VehicleOwnership;
-  driverName?: string;
-  driverPhone?: string;
+  ownerName?: string;
+  ownerPhone?: string;
   notes?: string;
 
   // Timestamps (Mongoose adds these)

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { Trash2 } from "lucide-react";
 import { cardCls, inputCls, primaryBtnCls, saveBtnBarCls, dangerBtnCls } from "@/shared/lib/styles";
+import { useVehicleOptions } from "@/shared/hooks/useVehicleOptions";
 import type { IPayment } from "@/shared/interfaces/mongodb/payments/payment";
 
 interface PaymentFormProps {
@@ -18,23 +19,28 @@ function toDateInputValue(date?: Date | string) {
 }
 
 const emptyForm: Partial<IPayment> = {
-  direction: "incoming",
-  party: "",
-  amount: undefined,
+  vehicleId: "",
+  totalAmount: undefined,
+  dieselAmount: undefined,
   date: undefined,
-  status: "pending",
+  referenceNumber: "",
+  description: "",
   method: "",
-  notes: "",
+  paid: false,
 };
 
 export default function PaymentForm({ initialValues, paymentId }: PaymentFormProps) {
   const router = useRouter();
+  const { vehicles, loading: loadingVehicles } = useVehicleOptions();
   const [form, setForm] = useState<Partial<IPayment>>({ ...emptyForm, ...initialValues });
   const [saving, setSaving] = useState(false);
   const isEdit = Boolean(paymentId);
 
   const update = <K extends keyof IPayment>(key: K, value: IPayment[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
+
+  const payableAmount = (form.totalAmount || 0) - (form.dieselAmount || 0);
+  const pendingAmount = form.paid ? 0 : payableAmount;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,44 +86,23 @@ export default function PaymentForm({ initialValues, paymentId }: PaymentFormPro
     <form onSubmit={handleSubmit} className="space-y-6 pb-24">
       <div className={`${cardCls} grid grid-cols-1 gap-4 sm:grid-cols-2`}>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-foreground-body">
-            Direction
-          </label>
+          <label className="mb-1.5 block text-sm font-medium text-foreground-body">Vehicle</label>
           <select
-            value={form.direction}
-            onChange={(e) => update("direction", e.target.value as any)}
+            required
+            disabled={loadingVehicles}
+            value={form.vehicleId || ""}
+            onChange={(e) => update("vehicleId", e.target.value as any)}
             className={inputCls}
           >
-            <option value="incoming">Incoming</option>
-            <option value="outgoing">Outgoing</option>
+            <option value="" disabled>
+              {loadingVehicles ? "Loading vehicles..." : "Select a vehicle"}
+            </option>
+            {vehicles.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.registrationNumber}
+              </option>
+            ))}
           </select>
-        </div>
-
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-foreground-body">
-            Party
-          </label>
-          <input
-            required
-            value={form.party || ""}
-            onChange={(e) => update("party", e.target.value as any)}
-            className={inputCls}
-            placeholder="e.g. Client / Vendor name"
-          />
-        </div>
-
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-foreground-body">Amount</label>
-          <input
-            required
-            type="number"
-            min={0}
-            step="0.01"
-            value={form.amount ?? ""}
-            onChange={(e) => update("amount", Number(e.target.value) as any)}
-            className={inputCls}
-            placeholder="e.g. 25000"
-          />
         </div>
 
         <div>
@@ -132,16 +117,70 @@ export default function PaymentForm({ initialValues, paymentId }: PaymentFormPro
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-foreground-body">Status</label>
-          <select
-            value={form.status}
-            onChange={(e) => update("status", e.target.value as any)}
+          <label className="mb-1.5 block text-sm font-medium text-foreground-body">
+            Total Amount
+          </label>
+          <input
+            required
+            type="number"
+            min={0}
+            step="0.01"
+            value={form.totalAmount ?? ""}
+            onChange={(e) => update("totalAmount", Number(e.target.value) as any)}
             className={inputCls}
-          >
-            <option value="pending">Pending</option>
-            <option value="paid">Paid</option>
-            <option value="overdue">Overdue</option>
-          </select>
+            placeholder="e.g. 30000"
+          />
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-foreground-body">
+            Diesel Amount
+          </label>
+          <input
+            type="number"
+            min={0}
+            step="0.01"
+            value={form.dieselAmount ?? ""}
+            onChange={(e) => update("dieselAmount", Number(e.target.value) as any)}
+            className={inputCls}
+            placeholder="e.g. 5000"
+          />
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-foreground-body">
+            Payable Amount
+          </label>
+          <input
+            readOnly
+            disabled
+            value={payableAmount.toFixed(2)}
+            className={`${inputCls} cursor-not-allowed opacity-70`}
+          />
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-foreground-body">
+            Pending Amount
+          </label>
+          <input
+            readOnly
+            disabled
+            value={pendingAmount.toFixed(2)}
+            className={`${inputCls} cursor-not-allowed opacity-70`}
+          />
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-foreground-body">
+            Reference Number
+          </label>
+          <input
+            value={form.referenceNumber || ""}
+            onChange={(e) => update("referenceNumber", e.target.value as any)}
+            className={inputCls}
+            placeholder="e.g. TXN12345"
+          />
         </div>
 
         <div>
@@ -155,14 +194,29 @@ export default function PaymentForm({ initialValues, paymentId }: PaymentFormPro
         </div>
 
         <div className="sm:col-span-2">
-          <label className="mb-1.5 block text-sm font-medium text-foreground-body">Notes</label>
+          <label className="mb-1.5 block text-sm font-medium text-foreground-body">
+            Description
+          </label>
           <textarea
-            value={form.notes || ""}
-            onChange={(e) => update("notes", e.target.value as any)}
+            required
+            value={form.description || ""}
+            onChange={(e) => update("description", e.target.value as any)}
             className={inputCls}
             rows={3}
-            placeholder="Any additional notes about this payment..."
+            placeholder="e.g. RTO, Advance, Full Settlement..."
           />
+        </div>
+
+        <div className="sm:col-span-2">
+          <label className="flex items-center gap-2 text-sm font-medium text-foreground-body">
+            <input
+              type="checkbox"
+              checked={Boolean(form.paid)}
+              onChange={(e) => update("paid", e.target.checked as any)}
+              className="h-4 w-4 rounded border-border accent-primary"
+            />
+            Payment completed
+          </label>
         </div>
       </div>
 

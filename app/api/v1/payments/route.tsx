@@ -13,12 +13,15 @@ export async function GET(req: NextRequest) {
     await mongoDB();
 
     const { searchParams } = new URL(req.url);
-    const status = searchParams.get("status");
+    const vehicleId = searchParams.get("vehicleId");
+    const paid = searchParams.get("paid");
     const page = Number(searchParams.get("page") || "1");
     const limit = Number(searchParams.get("limit") || "20");
 
     const filter: Record<string, unknown> = {};
-    if (status) filter.status = status;
+    if (vehicleId) filter.vehicleId = vehicleId;
+    if (paid === "true") filter.paid = true;
+    if (paid === "false") filter.paid = false;
 
     const [items, total] = await Promise.all([
       PaymentModel.find(filter)
@@ -48,15 +51,26 @@ export async function POST(req: NextRequest) {
   try {
     await mongoDB();
     const body = await req.json();
-    const { direction, party, amount, date } = body;
+    const { vehicleId, totalAmount, date, description } = body;
 
-    if (!direction || !party || amount === undefined || !date) {
-      return NextResponse.json(failure("direction, party, amount and date are required"), {
-        status: 400,
-      });
+    if (!vehicleId || totalAmount === undefined || !date || !description) {
+      return NextResponse.json(
+        failure("vehicleId, totalAmount, date and description are required"),
+        { status: 400 },
+      );
     }
 
-    const record = await PaymentModel.create(body);
+    const dieselAmount = Number(body.dieselAmount) || 0;
+    const payableAmount = Number(totalAmount) - dieselAmount;
+    const paid = Boolean(body.paid);
+
+    const record = await PaymentModel.create({
+      ...body,
+      dieselAmount,
+      payableAmount,
+      paid,
+      pendingAmount: paid ? 0 : payableAmount,
+    });
     return NextResponse.json(success(record, "Payment recorded"), { status: 201 });
   } catch (err: any) {
     console.error("payments POST:", err);
