@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import PaymentForm from "../_components/PaymentForm";
 import { useUser } from "@/shared/context/UserContext";
+import { PageHeader } from "@/shared/components/molecules/ui";
 
 export default function NewPaymentPage() {
   const { user } = useUser();
@@ -21,11 +22,12 @@ export default function NewPaymentPage() {
   if (mounted && user?.role !== "Admin") return null;
 
   return (
-    <div className="max-w-4xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-foreground-heading">Record Payment</h1>
-        <p className="text-sm text-foreground-muted">Log a new incoming or outgoing payment.</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        breadcrumbs={[{ href: "/payments", label: "Payments" }, { label: "New" }]}
+        title="Record payment"
+        description="Log a new incoming or outgoing payment."
+      />
       <PaymentForm />
     </div>
   );

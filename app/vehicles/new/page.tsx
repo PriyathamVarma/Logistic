@@ -1,12 +1,14 @@
 import VehicleForm from "../_components/VehicleForm";
+import { PageHeader } from "@/shared/components/molecules/ui";
 
 export default function NewVehiclePage() {
   return (
-    <div className="max-w-4xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-foreground-heading">Add Vehicle</h1>
-        <p className="text-sm text-foreground-muted">Register a new vehicle in your fleet.</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        breadcrumbs={[{ href: "/vehicles", label: "Vehicles" }, { label: "New" }]}
+        title="Add vehicle"
+        description="Register a new vehicle in your fleet."
+      />
       <VehicleForm />
     </div>
   );

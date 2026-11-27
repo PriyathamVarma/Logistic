@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import toast from "react-hot-toast";
 import RecordForm from "../_components/RecordForm";
 import type { IRecord } from "@/shared/interfaces/mongodb/records/record";
+import { PageHeader } from "@/shared/components/molecules/ui";
 
 export default function EditRecordPage() {
   const { id } = useParams<{ id: string }>();
@@ -28,11 +29,12 @@ export default function EditRecordPage() {
   }, [id]);
 
   return (
-    <div className="max-w-4xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-foreground-heading">Edit Record</h1>
-        <p className="text-sm text-foreground-muted">Update record details.</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        breadcrumbs={[{ href: "/records", label: "Records" }, { label: "Edit" }]}
+        title="Edit record"
+        description="Update record details."
+      />
 
       {loading ? (
         <div className="space-y-3">

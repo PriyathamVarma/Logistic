@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import toast from "react-hot-toast";
 import DieselForm from "../_components/DieselForm";
 import type { IDiesel } from "@/shared/interfaces/mongodb/diesel/diesel";
+import { PageHeader } from "@/shared/components/molecules/ui";
 
 export default function EditDieselPage() {
   const { id } = useParams<{ id: string }>();
@@ -28,11 +29,12 @@ export default function EditDieselPage() {
   }, [id]);
 
   return (
-    <div className="max-w-4xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-foreground-heading">Edit Diesel Record</h1>
-        <p className="text-sm text-foreground-muted">Update fuel refill details.</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        breadcrumbs={[{ href: "/diesel", label: "Diesel" }, { label: "Edit" }]}
+        title="Edit fill-up"
+        description="Update fuel refill details."
+      />
 
       {loading ? (
         <div className="space-y-3">

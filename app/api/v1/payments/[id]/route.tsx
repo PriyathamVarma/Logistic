@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { mongoDB } from "@/shared/lib/db/mongo";
 import PaymentModel from "@/shared/models/mongodb/payments/payment";
+import VehicleModel from "@/shared/models/mongodb/vehicles/vehicle";
 import { verifyToken, requireRole } from "../../utils/verifyToken";
 import { success, failure } from "../../utils/responses";
 
@@ -39,6 +40,14 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   try {
     await mongoDB();
     const body = await req.json();
+
+    if (body.vehicleId) {
+      const vehicle = await VehicleModel.findById(body.vehicleId).select("ownerName").lean();
+      if (!vehicle) {
+        return NextResponse.json(failure("Selected vehicle was not found"), { status: 400 });
+      }
+      body.ownerName = vehicle.ownerName || "";
+    }
 
     if (body.totalAmount !== undefined || body.dieselAmount !== undefined || body.paid !== undefined) {
       const existing = await PaymentModel.findById(id).lean<{

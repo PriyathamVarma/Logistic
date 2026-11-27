@@ -1,12 +1,14 @@
 import DieselForm from "../_components/DieselForm";
+import { PageHeader } from "@/shared/components/molecules/ui";
 
 export default function NewDieselPage() {
   return (
-    <div className="max-w-4xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-foreground-heading">Add Diesel Record</h1>
-        <p className="text-sm text-foreground-muted">Log a new fuel refill.</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        breadcrumbs={[{ href: "/diesel", label: "Diesel" }, { label: "New" }]}
+        title="Add fill-up"
+        description="Log a new fuel refill."
+      />
       <DieselForm />
     </div>
   );

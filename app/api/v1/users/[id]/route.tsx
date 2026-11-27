@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 import { mongoDB } from "@/shared/lib/db/mongo";
 import UserModel from "@/shared/models/mongodb/users/user";
@@ -28,6 +29,22 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
     const body = await req.json();
     const updates: Record<string, unknown> = {};
     if (body.name !== undefined) updates.name = body.name;
+    if (body.email !== undefined) {
+      const email = String(body.email).toLowerCase().trim();
+      if (!email) return NextResponse.json(failure("Email is required"), { status: 400 });
+      const existing = await UserModel.findOne({ email, _id: { $ne: id } });
+      if (existing) return NextResponse.json(failure("A user with this email already exists"), { status: 409 });
+      updates.email = email;
+    }
+    if (body.password !== undefined && String(body.password).trim()) {
+      if (String(body.password).length < 8) {
+        return NextResponse.json(failure("Password must be at least 8 characters"), { status: 400 });
+      }
+      updates.passwordHash = await bcrypt.hash(
+        String(body.password),
+        Number(process.env.BCRYPT_SALT_ROUNDS || 12),
+      );
+    }
     if (body.role !== undefined) updates.role = body.role === "Admin" ? "Admin" : "Staff";
     if (body.active !== undefined) updates.active = Boolean(body.active);
 

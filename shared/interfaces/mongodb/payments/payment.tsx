@@ -3,6 +3,7 @@ export interface IPayment {
 
   // Required fields
   vehicleId: string;
+  ownerName?: string;
   totalAmount: number;
   date: Date;
   description: string;

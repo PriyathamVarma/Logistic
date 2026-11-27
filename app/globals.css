@@ -1,64 +1,87 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  --background: #fafaf9;
+  --foreground: #1c1917;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
+  /* Fonts come from next/font in app/layout.tsx */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
 }
 
 @theme {
-  /* Primary — deep industrial blue: CTAs, links, active nav state */
-  --color-primary: #1e3a8a;
-  --color-primary-hover: #172554;
+  /* Primary — burnt orange: CTAs, links, focus. White text on it is 5.2:1 (WCAG AA) */
+  --color-primary: #c2410c;
+  --color-primary-hover: #9a3412;
+  --color-primary-pressed: #7c2d12;
   --color-primary-foreground: #ffffff;
 
-  /* Secondary — amber accent: badges, highlights, alerts */
-  --color-secondary: #f59e0b;
-  --color-secondary-subtle: #fde68a;
-  --color-secondary-foreground: #78350f;
+  /* Brand orange scale */
+  --color-brand-50: #fff7ed;
+  --color-brand-100: #ffedd5;
+  --color-brand-200: #fed7aa;
+  --color-brand-300: #fdba74;
+  --color-brand-500: #f97316; /* bright highlight, use on dark surfaces */
+  --color-brand-600: #ea580c; /* logo / brand mark */
+  --color-brand-700: #c2410c;
+  --color-brand-800: #9a3412;
+  --color-brand-900: #7c2d12;
+  --color-brand: #ea580c;
+
+  /* Secondary kept as an alias of the brand tint for older usages */
+  --color-secondary: #f97316;
+  --color-secondary-subtle: #ffedd5;
+  --color-secondary-foreground: #7c2d12;
 
   /* Tertiary — neutral: subtle UI elements */
-  --color-tertiary: #cbd5e1;
-  --color-tertiary-foreground: #64748b;
+  --color-tertiary: #d6d3d1;
+  --color-tertiary-foreground: #78716c;
 
-  /* Surfaces */
-  --color-surface: #f1f5f9;
+  /* Surfaces (warm stone) */
+  --color-surface: #f5f5f4;
   --color-surface-card: #ffffff;
+  --color-surface-sunken: #fafaf9;
+
+  /* Sidebar (dark stone) */
+  --color-sidebar: #1c1917;
+  --color-sidebar-raised: #292524;
+  --color-sidebar-foreground: #d6d3d1;
+  --color-sidebar-muted: #a8a29e;
 
   /* Text scale */
-  --color-foreground-heading: #0f172a;
-  --color-foreground-body: #334155;
-  --color-foreground-muted: #64748b;
-  --color-brand: #1d4ed8;
+  --color-foreground-heading: #1c1917;
+  --color-foreground-body: #44403c;
+  --color-foreground-muted: #78716c;
 
   /* Borders */
-  --color-border: #e2e8f0;
-  --color-border-focus: #93c5fd;
+  --color-border: #e7e5e4;
+  --color-border-strong: #d6d3d1;
+  --color-border-focus: #ea580c;
 
-  /* Status tokens */
-  --color-status-warning: #b45309;
-  --color-status-warning-surface: #fffbeb;
-  --color-status-info: #1d4ed8;
-  --color-status-info-surface: #eff6ff;
+  /* Status tokens — deliberately not orange, so a warning never reads as a button */
+  --color-status-warning: #854d0e;
+  --color-status-warning-dot: #eab308;
+  --color-status-warning-surface: #fef9c3;
+  --color-status-info: #075985;
+  --color-status-info-surface: #e0f2fe;
   --color-status-success: #15803d;
   --color-status-success-surface: #f0fdf4;
   --color-status-danger: #b91c1c;
   --color-status-danger-surface: #fef2f2;
+  --color-status-neutral: #57534e;
+  --color-status-neutral-surface: #f5f5f4;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
-  text-rendering: geometricPrecision;
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
 }
 
 * {
@@ -72,6 +95,20 @@ button, a, input, select {
   -webkit-tap-highlight-color: transparent;
 }
 
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -82,4 +119,16 @@ button, a, input, select {
 
 .safe-area-bottom {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@media (max-width: 1023px) {
+  .mobile-bottom-nav {
+    position: fixed !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    z-index: 100 !important;
+    display: flex !important;
+    visibility: visible !important;
+  }
 }

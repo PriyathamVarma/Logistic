@@ -55,7 +55,6 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     let mounted = true;
     async function rehydrate() {
-      if (user) return;
       setLoading(true);
       try {
         const res = await fetch("/api/v1/auth/me", { credentials: "include" });

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 export interface VehicleOption {
   id: string;
   registrationNumber: string;
+  ownerName?: string;
 }
 
 export function useVehicleOptions() {
@@ -22,6 +23,7 @@ export function useVehicleOptions() {
           payload.data.items.map((v: any) => ({
             id: v._id,
             registrationNumber: v.registrationNumber,
+            ownerName: v.ownerName,
           })),
         );
       } finally {
@@ -37,5 +39,8 @@ export function useVehicleOptions() {
   const labelFor = (vehicleId: string) =>
     vehicles.find((v) => v.id === vehicleId)?.registrationNumber || "Unknown vehicle";
 
-  return { vehicles, loading, labelFor };
+  const ownerFor = (vehicleId: string) =>
+    vehicles.find((v) => v.id === vehicleId)?.ownerName || "Owner not recorded";
+
+  return { vehicles, loading, labelFor, ownerFor };
 }

@@ -3,6 +3,7 @@ import mongoose, { Schema } from "mongoose";
 const paymentSchema = new Schema(
   {
     vehicleId: { type: String, required: true, index: true },
+    ownerName: { type: String, trim: true },
     totalAmount: { type: Number, required: true },
     dieselAmount: { type: Number, default: 0 },
     payableAmount: { type: Number, required: true },

@@ -1,12 +1,14 @@
 import TonnageForm from "../_components/TonnageForm";
+import { PageHeader } from "@/shared/components/molecules/ui";
 
 export default function NewTonnagePage() {
   return (
-    <div className="max-w-4xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-foreground-heading">Add Tonnage Record</h1>
-        <p className="text-sm text-foreground-muted">Log tonnage for a new trip.</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        breadcrumbs={[{ href: "/tonnage", label: "Tonnage" }, { label: "New" }]}
+        title="Log trip"
+        description="Log tonnage for a new trip."
+      />
       <TonnageForm />
     </div>
   );

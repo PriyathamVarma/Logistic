@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import toast from "react-hot-toast";
 import TonnageForm from "../_components/TonnageForm";
 import type { ITonnage } from "@/shared/interfaces/mongodb/tonnage/tonnage";
+import { PageHeader } from "@/shared/components/molecules/ui";
 
 export default function EditTonnagePage() {
   const { id } = useParams<{ id: string }>();
@@ -28,11 +29,12 @@ export default function EditTonnagePage() {
   }, [id]);
 
   return (
-    <div className="max-w-4xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-foreground-heading">Edit Tonnage Record</h1>
-        <p className="text-sm text-foreground-muted">Update trip tonnage details.</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        breadcrumbs={[{ href: "/tonnage", label: "Tonnage" }, { label: "Edit" }]}
+        title="Edit trip"
+        description="Update trip tonnage details."
+      />
 
       {loading ? (
         <div className="space-y-3">

@@ -1,4 +1,4 @@
-# Logistiq
+# SeaWay Logistics
 
 Private, internal-staff dashboard for logistics operations — Vehicles, Tonnage, Diesel, Payments, and Records tracking, with a dashboard homepage for quick stats and charts.
 

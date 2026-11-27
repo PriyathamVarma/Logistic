@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import toast from "react-hot-toast";
 import VehicleForm from "../_components/VehicleForm";
 import type { IVehicle } from "@/shared/interfaces/mongodb/vehicles/vehicle";
+import { PageHeader } from "@/shared/components/molecules/ui";
 
 export default function EditVehiclePage() {
   const { id } = useParams<{ id: string }>();
@@ -28,11 +29,12 @@ export default function EditVehiclePage() {
   }, [id]);
 
   return (
-    <div className="max-w-4xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-foreground-heading">Edit Vehicle</h1>
-        <p className="text-sm text-foreground-muted">Update vehicle details and status.</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        breadcrumbs={[{ href: "/vehicles", label: "Vehicles" }, { label: "Edit" }]}
+        title="Edit vehicle"
+        description="Update vehicle details and status."
+      />
 
       {loading ? (
         <div className="space-y-3">

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { mongoDB } from "@/shared/lib/db/mongo";
 import PaymentModel from "@/shared/models/mongodb/payments/payment";
+import VehicleModel from "@/shared/models/mongodb/vehicles/vehicle";
 import { verifyToken, requireRole } from "../utils/verifyToken";
 import { success, failure } from "../utils/responses";
 
@@ -63,9 +64,14 @@ export async function POST(req: NextRequest) {
     const dieselAmount = Number(body.dieselAmount) || 0;
     const payableAmount = Number(totalAmount) - dieselAmount;
     const paid = Boolean(body.paid);
+    const vehicle = await VehicleModel.findById(vehicleId).select("ownerName").lean();
+    if (!vehicle) {
+      return NextResponse.json(failure("Selected vehicle was not found"), { status: 400 });
+    }
 
     const record = await PaymentModel.create({
       ...body,
+      ownerName: vehicle.ownerName || "",
       dieselAmount,
       payableAmount,
       paid,
